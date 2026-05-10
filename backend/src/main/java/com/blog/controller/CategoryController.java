@@ -15,16 +15,16 @@ import java.util.List;
 @RequestMapping("/api/categories")
 public class CategoryController {
     private static final Logger logger = LoggerFactory.getLogger(CategoryController.class);
-    
+
     @Autowired
     private CategoryService categoryService;
-    
+
     @GetMapping
     public Result<List<Category>> getAllCategories() {
         List<Category> categories = categoryService.findAll();
         return Result.success(categories);
     }
-    
+
     @GetMapping("/{id}")
     public Result<Category> getCategoryById(@PathVariable Long id) {
         Category category = categoryService.findById(id);
@@ -33,11 +33,9 @@ public class CategoryController {
         }
         return Result.success(category);
     }
-    
+
     @PostMapping
-    public Result<Category> createCategory(
-            @Valid @RequestBody Category category,
-            @RequestHeader("Authorization") String authorization) {
+    public Result<Category> createCategory(@Valid @RequestBody Category category) {
         try {
             Category created = categoryService.create(category);
             return Result.success(created);
@@ -46,12 +44,11 @@ public class CategoryController {
             return Result.error("创建分类失败: " + e.getMessage());
         }
     }
-    
+
     @PutMapping("/{id}")
     public Result<Category> updateCategory(
             @PathVariable Long id,
-            @Valid @RequestBody Category category,
-            @RequestHeader("Authorization") String authorization) {
+            @Valid @RequestBody Category category) {
         try {
             category.setId(id);
             Category updated = categoryService.update(category);
@@ -61,11 +58,9 @@ public class CategoryController {
             return Result.error("更新分类失败: " + e.getMessage());
         }
     }
-    
+
     @DeleteMapping("/{id}")
-    public Result<Void> deleteCategory(
-            @PathVariable Long id,
-            @RequestHeader("Authorization") String authorization) {
+    public Result<Void> deleteCategory(@PathVariable Long id) {
         try {
             categoryService.delete(id);
             return Result.success();
