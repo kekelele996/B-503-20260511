@@ -15,16 +15,16 @@ import java.util.List;
 @RequestMapping("/api/tags")
 public class TagController {
     private static final Logger logger = LoggerFactory.getLogger(TagController.class);
-    
+
     @Autowired
     private TagService tagService;
-    
+
     @GetMapping
     public Result<List<Tag>> getAllTags() {
         List<Tag> tags = tagService.findAll();
         return Result.success(tags);
     }
-    
+
     @GetMapping("/{id}")
     public Result<Tag> getTagById(@PathVariable Long id) {
         Tag tag = tagService.findById(id);
@@ -33,11 +33,9 @@ public class TagController {
         }
         return Result.success(tag);
     }
-    
+
     @PostMapping
-    public Result<Tag> createTag(
-            @Valid @RequestBody Tag tag,
-            @RequestHeader("Authorization") String authorization) {
+    public Result<Tag> createTag(@Valid @RequestBody Tag tag) {
         try {
             Tag created = tagService.create(tag);
             return Result.success(created);
@@ -46,12 +44,11 @@ public class TagController {
             return Result.error("创建标签失败: " + e.getMessage());
         }
     }
-    
+
     @PutMapping("/{id}")
     public Result<Tag> updateTag(
             @PathVariable Long id,
-            @Valid @RequestBody Tag tag,
-            @RequestHeader("Authorization") String authorization) {
+            @Valid @RequestBody Tag tag) {
         try {
             tag.setId(id);
             Tag updated = tagService.update(tag);
@@ -61,11 +58,9 @@ public class TagController {
             return Result.error("更新标签失败: " + e.getMessage());
         }
     }
-    
+
     @DeleteMapping("/{id}")
-    public Result<Void> deleteTag(
-            @PathVariable Long id,
-            @RequestHeader("Authorization") String authorization) {
+    public Result<Void> deleteTag(@PathVariable Long id) {
         try {
             tagService.delete(id);
             return Result.success();

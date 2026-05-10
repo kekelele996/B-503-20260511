@@ -5,25 +5,22 @@ import com.blog.dto.PageResult;
 import com.blog.dto.Result;
 import com.blog.entity.Article;
 import com.blog.service.ArticleService;
-import com.blog.util.JwtUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 @RestController
 @RequestMapping("/api/articles")
 public class ArticleController {
     private static final Logger logger = LoggerFactory.getLogger(ArticleController.class);
-    
+
     @Autowired
     private ArticleService articleService;
-    
-    @Autowired
-    private JwtUtil jwtUtil;
-    
+
     @GetMapping
     public Result<PageResult<Article>> getArticleList(
             @RequestParam(defaultValue = "1") Integer pageNum,
@@ -32,7 +29,7 @@ public class ArticleController {
             @RequestParam(required = false) Long tagId,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false, defaultValue = "false") Boolean admin) {
-        
+
         PageResult<Article> result;
         if (admin) {
             result = articleService.getArticleListForAdmin(pageNum, pageSize);
@@ -41,7 +38,7 @@ public class ArticleController {
         }
         return Result.success(result);
     }
-    
+
     @GetMapping("/{id}")
     public Result<Article> getArticleById(@PathVariable Long id) {
         Article article = articleService.getArticleById(id);
@@ -50,14 +47,13 @@ public class ArticleController {
         }
         return Result.success(article);
     }
-    
+
     @PostMapping
     public Result<Article> createArticle(
             @Valid @RequestBody ArticleRequest request,
-            @RequestHeader("Authorization") String authorization) {
+            HttpServletRequest httpRequest) {
         try {
-            String token = authorization.replace("Bearer ", "");
-            Long userId = jwtUtil.getUserIdFromToken(token);
+            Long userId = (Long) httpRequest.getAttribute("currentUserId");
             Article article = articleService.createArticle(request, userId);
             return Result.success(article);
         } catch (Exception e) {
@@ -65,12 +61,11 @@ public class ArticleController {
             return Result.error("创建文章失败: " + e.getMessage());
         }
     }
-    
+
     @PutMapping("/{id}")
     public Result<Article> updateArticle(
             @PathVariable Long id,
-            @Valid @RequestBody ArticleRequest request,
-            @RequestHeader("Authorization") String authorization) {
+            @Valid @RequestBody ArticleRequest request) {
         try {
             request.setId(id);
             Article article = articleService.updateArticle(request);
@@ -80,11 +75,9 @@ public class ArticleController {
             return Result.error("更新文章失败: " + e.getMessage());
         }
     }
-    
+
     @DeleteMapping("/{id}")
-    public Result<Void> deleteArticle(
-            @PathVariable Long id,
-            @RequestHeader("Authorization") String authorization) {
+    public Result<Void> deleteArticle(@PathVariable Long id) {
         try {
             articleService.deleteArticle(id);
             return Result.success();
@@ -93,7 +86,7 @@ public class ArticleController {
             return Result.error("删除文章失败: " + e.getMessage());
         }
     }
-    
+
     @PostMapping("/{id}/like")
     public Result<Void> likeArticle(@PathVariable Long id) {
         articleService.likeArticle(id);
