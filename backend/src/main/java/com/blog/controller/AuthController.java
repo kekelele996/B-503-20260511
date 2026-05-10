@@ -35,7 +35,7 @@ public class AuthController {
         }
         
         // 生成Token
-        String token = jwtUtil.generateToken(user.getId(), user.getUsername());
+        String token = jwtUtil.generateToken(user.getId(), user.getUsername(), user.getRole());
         
         Map<String, Object> data = new HashMap<>();
         data.put("token", token);

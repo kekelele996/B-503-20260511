@@ -19,11 +19,26 @@ public class JwtUtil {
     @Value("${jwt.expiration}")
     private Long expiration;
     
-    public String generateToken(Long userId, String username) {
+    public String generateToken(Long userId, String username, String role) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("userId", userId);
         claims.put("username", username);
+        claims.put("role", role);
         return createToken(claims, username);
+    }
+    
+    public boolean validateToken(String token) {
+        try {
+            parseToken(token);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+    
+    public String getRoleFromToken(String token) {
+        Claims claims = parseToken(token);
+        return claims.get("role").toString();
     }
     
     private String createToken(Map<String, Object> claims, String subject) {
