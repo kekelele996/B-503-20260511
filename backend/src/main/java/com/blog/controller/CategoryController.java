@@ -35,9 +35,7 @@ public class CategoryController {
     }
     
     @PostMapping
-    public Result<Category> createCategory(
-            @Valid @RequestBody Category category,
-            @RequestHeader("Authorization") String authorization) {
+    public Result<Category> createCategory(@Valid @RequestBody Category category) {
         try {
             Category created = categoryService.create(category);
             return Result.success(created);
@@ -50,8 +48,7 @@ public class CategoryController {
     @PutMapping("/{id}")
     public Result<Category> updateCategory(
             @PathVariable Long id,
-            @Valid @RequestBody Category category,
-            @RequestHeader("Authorization") String authorization) {
+            @Valid @RequestBody Category category) {
         try {
             category.setId(id);
             Category updated = categoryService.update(category);
@@ -63,9 +60,7 @@ public class CategoryController {
     }
     
     @DeleteMapping("/{id}")
-    public Result<Void> deleteCategory(
-            @PathVariable Long id,
-            @RequestHeader("Authorization") String authorization) {
+    public Result<Void> deleteCategory(@PathVariable Long id) {
         try {
             categoryService.delete(id);
             return Result.success();

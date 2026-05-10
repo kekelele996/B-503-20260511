@@ -28,19 +28,18 @@ request.interceptors.response.use(
     const res = response.data
     
     if (res.code !== 200) {
-      // 401错误：检查是否是登录接口
       if (res.code === 401) {
         const isLoginRequest = response.config.url.includes('/auth/login')
         
         if (!isLoginRequest) {
-          // 非登录接口的401错误，清除token并跳转登录页
           localStorage.removeItem('token')
           localStorage.removeItem('user')
+          ElMessage.warning('登录已过期，请重新登录')
           window.location.href = '/#/login'
         }
-        // 登录接口的401错误不显示全局消息，由组件处理
+      } else if (res.code === 403) {
+        ElMessage.error(res.message || '权限不足，无法执行此操作')
       } else {
-        // 其他错误显示消息
         ElMessage.error(res.message || '请求失败')
       }
       

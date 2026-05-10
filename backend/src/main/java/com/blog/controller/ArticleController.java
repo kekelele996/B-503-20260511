@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 @RestController
@@ -54,10 +55,9 @@ public class ArticleController {
     @PostMapping
     public Result<Article> createArticle(
             @Valid @RequestBody ArticleRequest request,
-            @RequestHeader("Authorization") String authorization) {
+            HttpServletRequest httpRequest) {
         try {
-            String token = authorization.replace("Bearer ", "");
-            Long userId = jwtUtil.getUserIdFromToken(token);
+            Long userId = (Long) httpRequest.getAttribute("userId");
             Article article = articleService.createArticle(request, userId);
             return Result.success(article);
         } catch (Exception e) {
@@ -69,8 +69,7 @@ public class ArticleController {
     @PutMapping("/{id}")
     public Result<Article> updateArticle(
             @PathVariable Long id,
-            @Valid @RequestBody ArticleRequest request,
-            @RequestHeader("Authorization") String authorization) {
+            @Valid @RequestBody ArticleRequest request) {
         try {
             request.setId(id);
             Article article = articleService.updateArticle(request);
@@ -82,9 +81,7 @@ public class ArticleController {
     }
     
     @DeleteMapping("/{id}")
-    public Result<Void> deleteArticle(
-            @PathVariable Long id,
-            @RequestHeader("Authorization") String authorization) {
+    public Result<Void> deleteArticle(@PathVariable Long id) {
         try {
             articleService.deleteArticle(id);
             return Result.success();
