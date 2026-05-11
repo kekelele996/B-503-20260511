@@ -4,6 +4,7 @@ import com.blog.dto.ArticleRequest;
 import com.blog.dto.PageResult;
 import com.blog.dto.Result;
 import com.blog.entity.Article;
+import com.blog.entity.User;
 import com.blog.service.ArticleService;
 import com.blog.util.JwtUtil;
 import org.slf4j.Logger;
@@ -11,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 @RestController
@@ -54,11 +56,10 @@ public class ArticleController {
     @PostMapping
     public Result<Article> createArticle(
             @Valid @RequestBody ArticleRequest request,
-            @RequestHeader("Authorization") String authorization) {
+            HttpServletRequest httpRequest) {
         try {
-            String token = authorization.replace("Bearer ", "");
-            Long userId = jwtUtil.getUserIdFromToken(token);
-            Article article = articleService.createArticle(request, userId);
+            User currentUser = (User) httpRequest.getAttribute("currentUser");
+            Article article = articleService.createArticle(request, currentUser.getId());
             return Result.success(article);
         } catch (Exception e) {
             logger.error("创建文章失败", e);
@@ -69,8 +70,7 @@ public class ArticleController {
     @PutMapping("/{id}")
     public Result<Article> updateArticle(
             @PathVariable Long id,
-            @Valid @RequestBody ArticleRequest request,
-            @RequestHeader("Authorization") String authorization) {
+            @Valid @RequestBody ArticleRequest request) {
         try {
             request.setId(id);
             Article article = articleService.updateArticle(request);
@@ -82,9 +82,7 @@ public class ArticleController {
     }
     
     @DeleteMapping("/{id}")
-    public Result<Void> deleteArticle(
-            @PathVariable Long id,
-            @RequestHeader("Authorization") String authorization) {
+    public Result<Void> deleteArticle(@PathVariable Long id) {
         try {
             articleService.deleteArticle(id);
             return Result.success();

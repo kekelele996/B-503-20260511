@@ -1,13 +1,11 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
-// 创建axios实例
 const request = axios.create({
   baseURL: '/api',
   timeout: 30000
 })
 
-// 请求拦截器
 request.interceptors.request.use(
   config => {
     const token = localStorage.getItem('token')
@@ -22,25 +20,26 @@ request.interceptors.request.use(
   }
 )
 
-// 响应拦截器
+const handleUnauthorized = () => {
+  localStorage.removeItem('token')
+  localStorage.removeItem('user')
+  window.location.href = '/#/login'
+}
+
 request.interceptors.response.use(
   response => {
     const res = response.data
     
     if (res.code !== 200) {
-      // 401错误：检查是否是登录接口
       if (res.code === 401) {
         const isLoginRequest = response.config.url.includes('/auth/login')
-        
         if (!isLoginRequest) {
-          // 非登录接口的401错误，清除token并跳转登录页
-          localStorage.removeItem('token')
-          localStorage.removeItem('user')
-          window.location.href = '/#/login'
+          ElMessage.error(res.message || '登录已过期，请重新登录')
+          handleUnauthorized()
         }
-        // 登录接口的401错误不显示全局消息，由组件处理
+      } else if (res.code === 403) {
+        ElMessage.error(res.message || '无权限执行此操作')
       } else {
-        // 其他错误显示消息
         ElMessage.error(res.message || '请求失败')
       }
       
@@ -51,7 +50,27 @@ request.interceptors.response.use(
   },
   error => {
     console.error('响应错误:', error)
-    ElMessage.error(error.message || '网络错误，请稍后重试')
+    
+    if (error.response) {
+      const status = error.response.status
+      const data = error.response.data
+      
+      if (status === 401) {
+        ElMessage.error(data?.message || '登录已过期，请重新登录')
+        handleUnauthorized()
+      } else if (status === 403) {
+        ElMessage.error(data?.message || '无权限执行此操作')
+      } else if (status >= 500) {
+        ElMessage.error('服务器错误，请稍后重试')
+      } else {
+        ElMessage.error(data?.message || error.message || '请求失败')
+      }
+    } else if (error.request) {
+      ElMessage.error('网络错误，请检查网络连接')
+    } else {
+      ElMessage.error(error.message || '请求失败')
+    }
+    
     return Promise.reject(error)
   }
 )
